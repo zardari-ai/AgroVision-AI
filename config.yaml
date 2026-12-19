@@ -1,0 +1,130 @@
+# =============================================================================
+# AgroVision AI - master configuration
+# =============================================================================
+project:
+  name: "AgroVision AI"
+  tagline: "Deep Learning-Based Plant Disease Detection and Explainable AI System"
+  version: "1.0.0"
+
+paths:
+  data_dir: "data"
+  raw_dir: "data/raw/plantvillage"
+  metadata_dir: "data/metadata"
+  uploads_dir: "data/uploads"
+  artifacts_dir: "artifacts"
+  checkpoints_dir: "artifacts/checkpoints"
+  reports_dir: "artifacts/reports"
+  plots_dir: "artifacts/plots"
+  logs_dir: "logs"
+  database: "data/agrovision.db"
+
+dataset:
+  name: "mohanty/PlantVillage"
+  config: "color"
+  version: "color-v1.0.0"
+  source_url: "https://huggingface.co/datasets/mohanty/PlantVillage"
+  archive_url: "https://huggingface.co/datasets/mohanty/PlantVillage/resolve/main/data.zip"
+  leaf_map_url: "https://huggingface.co/datasets/mohanty/PlantVillage/resolve/main/leaf_grouping/leaf-map.json"
+  train_split_url: "https://huggingface.co/datasets/mohanty/PlantVillage/resolve/main/splits/color_train.txt"
+  test_split_url: "https://huggingface.co/datasets/mohanty/PlantVillage/resolve/main/splits/color_test.txt"
+  # "hf_archive" (default, disk-safe streaming extraction) | "datasets" | "tfds"
+  provider: "hf_archive"
+  val_fraction: 0.15
+  seed: 42
+
+preprocessing:
+  image_size: 224
+  mean: [0.485, 0.456, 0.406]
+  std: [0.229, 0.224, 0.225]
+  augment:
+    random_resized_crop_scale: [0.7, 1.0]
+    horizontal_flip_prob: 0.5
+    rotation_degrees: 15
+    brightness: 0.2
+    contrast: 0.2
+    saturation: 0.2
+    hue: 0.02
+
+training:
+  optimizer: "adamw"
+  weight_decay: 0.0001
+  early_stopping_patience: 3
+  scheduler: "cosine"
+  seed: 42
+  num_workers: 0
+  device: "auto"
+  selection_metric: "val_macro_f1"
+  models:
+    custom_cnn:
+      display_name: "Custom CNN"
+      lr: 0.001
+      batch_size: 32
+      epochs: 10
+      dropout: 0.4
+    mobilenetv3:
+      display_name: "MobileNetV3-Large"
+      lr_head: 0.001
+      lr_finetune: 0.0001
+      head_warmup_epochs: 4
+      finetune_epochs: 4
+      unfreeze_blocks: 3
+      batch_size: 32
+      epochs: 8
+    efficientnet_b0:
+      display_name: "EfficientNet-B0"
+      lr: 0.0003
+      lr_backbone: 0.00005
+      batch_size: 32
+      epochs: 6
+
+# Training profiles. "quick" is meant for CPU-only / limited hardware and uses
+# a configurable per-class subset of leaf groups. Results from the quick
+# profile are NOT full-dataset benchmark results and are labelled as such
+# everywhere in the app and reports.
+profiles:
+  quick:
+    label: "Quick (CPU development subset)"
+    description: "Per-class subset of leaf groups for pipeline verification on CPU-only machines."
+    train_per_class: 32
+    val_per_class: 8
+    test_per_class: 12
+    epochs_scale: 1.0
+    # 16 keeps CPU memory use low enough for 8 GB laptops without a GPU.
+    batch_size: 16
+    early_stopping_patience: 3
+    # Pipeline-verification budget on CPU; full profile trains the full epoch schedules.
+    max_epochs_cap: 4
+  full:
+    label: "Full dataset"
+    description: "Complete predefined train/test split with a leaf-grouped validation split from train."
+    train_per_class: null
+    val_per_class: null
+    test_per_class: null
+    epochs_scale: 1.0
+    batch_size: 32
+    early_stopping_patience: 4
+    max_epochs_cap: null
+
+inference:
+  confidence_threshold: 0.65
+  top_k: 5
+  max_upload_mb: 10
+  allowed_extensions: [".jpg", ".jpeg", ".png"]
+  allowed_formats: ["JPEG", "PNG"]
+  min_image_side: 32
+  max_aspect_ratio: 4.0
+  min_intensity_std: 6.0
+
+api:
+  host: "127.0.0.1"
+  port: 8000
+  cors_origins: ["http://localhost:8501", "http://127.0.0.1:8501"]
+  default_admin_token: "agrovision-admin"
+
+frontend:
+  api_url: "http://127.0.0.1:8000"
+  port: 8501
+
+logging:
+  level: "INFO"
+  file: "logs/agrovision.log"

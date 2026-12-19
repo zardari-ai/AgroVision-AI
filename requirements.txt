@@ -1,0 +1,40 @@
+# ---------------------------------------------------------------------------
+# AgroVision AI - Python dependencies (Python 3.10 - 3.13)
+# CPU-only PyTorch wheels are installed by default (works on any laptop).
+# For an NVIDIA GPU install the CUDA build first, e.g.:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+# ---------------------------------------------------------------------------
+
+# Deep learning
+torch>=2.2
+torchvision>=0.17
+
+# Data & scientific stack
+numpy>=1.26
+pandas>=2.1
+pillow>=10.0
+matplotlib>=3.8
+seaborn>=0.13
+scikit-learn>=1.4
+plotly>=5.20
+PyYAML>=6.0
+
+# Backend
+fastapi>=0.110
+uvicorn>=0.29
+pydantic>=2.6
+python-multipart>=0.0.9
+requests>=2.31
+psutil>=5.9
+python-dotenv>=1.0
+tqdm>=4.66
+
+# Frontend
+streamlit>=1.36
+
+# Testing
+pytest>=8.0
+
+# Optional dataset providers (implemented as documented alternatives in backend/dataset/download.py):
+#   datasets<4.0      # provider="datasets": load_dataset("mohanty/PlantVillage", "color")
+#   tensorflow-datasets  # fallback: plant_village dataset via TFDS

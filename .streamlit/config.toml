@@ -1,0 +1,21 @@
+[server]
+headless = true
+address = "127.0.0.1"
+port = 8501
+maxUploadSize = 12
+fileWatcherType = "poll"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#17824d"
+backgroundColor = "#f4f7f2"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#16241c"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = true

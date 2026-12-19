@@ -1,0 +1,161 @@
+{
+  "profile": "quick",
+  "is_full_dataset": false,
+  "selection_metric": "val_macro_f1",
+  "selected_model": "mobilenetv3",
+  "selected_display_name": "MobileNetV3-Large",
+  "evaluated_at": "2026-12-19T07:45:49+00:00",
+  "dataset": {
+    "name": "mohanty/PlantVillage",
+    "version": "color-v1.0.0",
+    "profile": "quick",
+    "profile_label": "Quick (CPU development subset)",
+    "is_full_dataset": false,
+    "train_size": 1273,
+    "val_size": 361,
+    "test_size": 495,
+    "full_split_sizes": {
+      "train": 43306,
+      "validation": 6589,
+      "test": 10709
+    },
+    "benchmark_note": "QUICK PROFILE: trained on a per-class subset (1273 train / 361 val / 495 test images selected by leaf group). These numbers are for pipeline verification and are NOT full-dataset benchmark results."
+  },
+  "models": [
+    {
+      "model_name": "custom_cnn",
+      "display_name": "Custom CNN",
+      "is_best": false,
+      "profile": "quick",
+      "checkpoint": "artifacts/checkpoints/custom_cnn_best.pt",
+      "num_parameters": 1017030,
+      "model_size_mb": 11.67,
+      "inference_ms_per_image": 16.14,
+      "inference_ms_batched": 29.67,
+      "val": {
+        "accuracy": 0.37119,
+        "precision_macro": 0.25816,
+        "recall_macro": 0.35285,
+        "f1_macro": 0.2773,
+        "precision_weighted": 0.2821,
+        "recall_weighted": 0.37119,
+        "f1_weighted": 0.30188,
+        "top3_accuracy": 0.54294,
+        "top5_accuracy": 0.65097,
+        "num_samples": 361
+      },
+      "test": null,
+      "plots": {
+        "confusion_matrix": "confusion_matrix_custom_cnn_validation.png",
+        "per_class_f1": "per_class_f1_custom_cnn_validation.png"
+      }
+    },
+    {
+      "model_name": "mobilenetv3",
+      "display_name": "MobileNetV3-Large",
+      "is_best": true,
+      "profile": "quick",
+      "checkpoint": "artifacts/checkpoints/mobilenetv3_best.pt",
+      "num_parameters": 4250710,
+      "model_size_mb": 39.54,
+      "inference_ms_per_image": 51.24,
+      "inference_ms_batched": 32.1,
+      "val": {
+        "accuracy": 0.78947,
+        "precision_macro": 0.81362,
+        "recall_macro": 0.79157,
+        "f1_macro": 0.77161,
+        "precision_weighted": 0.83066,
+        "recall_weighted": 0.78947,
+        "f1_weighted": 0.7756,
+        "top3_accuracy": 0.91413,
+        "top5_accuracy": 0.94183,
+        "num_samples": 361
+      },
+      "test": {
+        "accuracy": 0.86667,
+        "precision_macro": 0.88621,
+        "recall_macro": 0.86394,
+        "f1_macro": 0.85649,
+        "precision_weighted": 0.88547,
+        "recall_weighted": 0.86667,
+        "f1_weighted": 0.85648,
+        "top3_accuracy": 0.96162,
+        "top5_accuracy": 0.97778,
+        "num_samples": 495
+      },
+      "plots": {
+        "confusion_matrix": "confusion_matrix_mobilenetv3_validation.png",
+        "per_class_f1": "per_class_f1_mobilenetv3_validation.png",
+        "confusion_matrix_test": "confusion_matrix_mobilenetv3_test.png",
+        "per_class_f1_test": "per_class_f1_mobilenetv3_test.png"
+      }
+    },
+    {
+      "model_name": "efficientnet_b0",
+      "display_name": "EfficientNet-B0",
+      "is_best": false,
+      "profile": "quick",
+      "checkpoint": "artifacts/checkpoints/efficientnet_b0_best.pt",
+      "num_parameters": 4056226,
+      "model_size_mb": 46.87,
+      "inference_ms_per_image": 69.17,
+      "inference_ms_batched": 48.81,
+      "val": {
+        "accuracy": 0.77839,
+        "precision_macro": 0.78596,
+        "recall_macro": 0.77901,
+        "f1_macro": 0.75559,
+        "precision_weighted": 0.79727,
+        "recall_weighted": 0.77839,
+        "f1_weighted": 0.75512,
+        "top3_accuracy": 0.90028,
+        "top5_accuracy": 0.93352,
+        "num_samples": 361
+      },
+      "test": null,
+      "plots": {
+        "confusion_matrix": "confusion_matrix_efficientnet_b0_validation.png",
+        "per_class_f1": "per_class_f1_efficientnet_b0_validation.png"
+      }
+    }
+  ],
+  "best": {
+    "model_name": "mobilenetv3",
+    "display_name": "MobileNetV3-Large",
+    "val": {
+      "accuracy": 0.78947,
+      "precision_macro": 0.81362,
+      "recall_macro": 0.79157,
+      "f1_macro": 0.77161,
+      "precision_weighted": 0.83066,
+      "recall_weighted": 0.78947,
+      "f1_weighted": 0.7756,
+      "top3_accuracy": 0.91413,
+      "top5_accuracy": 0.94183,
+      "num_samples": 361
+    },
+    "test": {
+      "accuracy": 0.86667,
+      "precision_macro": 0.88621,
+      "recall_macro": 0.86394,
+      "f1_macro": 0.85649,
+      "precision_weighted": 0.88547,
+      "recall_weighted": 0.86667,
+      "f1_weighted": 0.85648,
+      "top3_accuracy": 0.96162,
+      "top5_accuracy": 0.97778,
+      "num_samples": 495
+    },
+    "checkpoint": "artifacts/checkpoints/mobilenetv3_best.pt",
+    "plots": {
+      "confusion_matrix": "confusion_matrix_mobilenetv3_validation.png",
+      "per_class_f1": "per_class_f1_mobilenetv3_validation.png",
+      "confusion_matrix_test": "confusion_matrix_mobilenetv3_test.png",
+      "per_class_f1_test": "per_class_f1_mobilenetv3_test.png"
+    }
+  },
+  "plots": {
+    "comparison": "model_comparison.png"
+  }
+}

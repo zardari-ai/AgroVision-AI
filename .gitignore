@@ -1,0 +1,33 @@
+# Environments & secrets
+.env
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Raw dataset (re-downloadable with `python -m backend.dataset.download`)
+data/raw/
+
+# Local runtime data: database, uploaded leaves, generated Grad-CAM images
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+data/uploads/
+data/metadata/samples_index.csv
+data/metadata/splits_*.json
+
+# Training artifacts (large checkpoints; re-create with `python train.py`)
+artifacts/checkpoints/
+logs/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

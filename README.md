@@ -124,6 +124,7 @@ AgroVision-AI/
 ├── requirements.txt
 ├── .env.example
 ├── .streamlit/config.toml
+├── .github/workflows/ci.yml   # tests on every push; manual benchmark dispatch
 ├── backend/
 │   ├── config.py                # config loader, .env overrides, path helpers
 │   ├── labels.py                # class name parsing, leaf-id derivation, metadata loading
@@ -594,6 +595,23 @@ The suite covers:
   `/api/analytics/training/{model}` (phase segmentation contiguity, unknown-model 404) and
   `/api/analytics/evaluation` (matrix dimensions and row-sum consistency against `num_samples`,
   unknown-split 422).
+
+### 11.1 Continuous integration
+
+`.github/workflows/ci.yml` runs on every push to `main` and on pull requests:
+
+- **`tests`** — installs the CPU-only PyTorch wheels plus `requirements.txt`, then runs
+  `python -m pytest tests -q` on Python 3.11 and 3.13, and finally boots uvicorn to confirm
+  `/api/health` answers. This job needs no dataset download, so it stays fast.
+- **`benchmark`** — manual only (`workflow_dispatch`). A profile (`quick`/`full`), a model
+  selection and an optional epoch override are chosen in the GitHub UI; the job runs
+  `python train.py --prepare-data` followed by the training/evaluation command and uploads
+  `artifacts/reports/`, `artifacts/plots/` and `logs/` as a workflow artifact retained for 30 days.
+
+Artifacts from a `benchmark` run are the evidence trail for any number quoted in this README or
+shown on the Model Comparison page. A full-profile run takes many hours even on GitHub's larger
+CPU runners, so it is deliberately not on a schedule — trigger it only when a benchmark result is
+actually wanted, and never present a `quick` run as a benchmark number.
 
 ## 12. Limitations
 

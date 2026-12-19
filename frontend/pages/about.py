@@ -182,7 +182,7 @@ def render() -> None:
             ("Data & ML", "HuggingFace PlantVillage archive (HTTP-range streaming), Pillow, NumPy, pandas, scikit-learn, matplotlib, plotly"),
             ("Backend", "FastAPI, Uvicorn, Pydantic v2, SQLite (Python sqlite3), python-multipart"),
             ("Frontend", "Streamlit 7-page dashboard, custom CSS light/dark themes, plotly charts"),
-            ("Ops & tooling", "YAML configuration, python-dotenv, psutil, tqdm, pytest, rotating file logging"),
+            ("Ops & tooling", "YAML configuration, python-dotenv, psutil, tqdm, pytest, rotating file logging, GitHub Actions (tests on push + manual benchmark dispatch)"),
         ]
         ui.card(ui.kv_rows([(k, ui.esc(v)) for k, v in tech]))
 

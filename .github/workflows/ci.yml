@@ -1,0 +1,108 @@
+name: AgroVision AI CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "Dataset profile for the benchmark run"
+        type: choice
+        options: [quick, full]
+        default: quick
+      models:
+        description: "Models to train (all, or a comma-separated subset)"
+        type: choice
+        options: [all, mobilenetv3, efficientnet_b0, custom_cnn, "mobilenetv3,efficientnet_b0"]
+        default: mobilenetv3
+      epochs:
+        description: "Epochs per model (0 = use the profile default from config.yaml)"
+        type: number
+        default: 0
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Unit and API tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install CPU-only PyTorch
+        run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install remaining requirements
+        run: |
+          pip install -r requirements.txt
+          pip install pytest
+
+      - name: Run test suite
+        run: python -m pytest tests -q
+
+      - name: Verify the API boots and serves health
+        run: |
+          python -m uvicorn backend.api.main:app --host 127.0.0.1 --port 8000 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/api/health > /tmp/health.json; then break; fi
+            sleep 2
+          done
+          cat /tmp/health.json
+          curl -fsS http://127.0.0.1:8000/api/leaderboard > /dev/null || echo "no leaderboard yet (expected on a clean checkout)"
+
+  benchmark:
+    name: Training / benchmark run (${{ github.event.inputs.profile || 'quick' }})
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+
+      - name: Download dataset, verify and build EDA plots
+        run: python train.py --prepare-data
+
+      - name: Train and evaluate
+        env:
+          EPOCHS: ${{ github.event.inputs.epochs }}
+          MODELS: ${{ github.event.inputs.models }}
+          PROFILE: ${{ github.event.inputs.profile }}
+        run: |
+          ARGS="--models ${MODELS:-mobilenetv3} --profile ${PROFILE:-quick} --run-id ci-${GITHUB_RUN_ID}"
+          if [ -n "${EPOCHS:-}" ] && [ "${EPOCHS}" != "0" ]; then ARGS="$ARGS --epochs $EPOCHS"; fi
+          echo "train.py $ARGS"
+          python -X utf8 -u train.py $ARGS
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-${{ github.run_id }}-${{ github.event.inputs.profile || 'quick' }}
+          path: |
+            artifacts/reports/
+            artifacts/plots/
+            logs/
+          if-no-files-found: warn
+          retention-days: 30
